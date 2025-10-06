@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Fan Survey — 2025/26</title>
+<style>
+:root{
+  --bg-1:#031428; --bg-2:#06243d; --card:#0f2946; --accent:#00b4ff; --muted:#9fb9d6; --success:#00ffb0; --text:#eef6ff;
+}
+body{ margin:0; font-family:"Poppins",sans-serif; background:linear-gradient(180deg,var(--bg-1),var(--bg-2)); color:var(--text);}
+.navbar{ display:flex; justify-content:space-between; align-items:center; padding:14px 22px; background:#00142a; box-shadow:0 4px 18px rgba(0,0,0,0.45); position:sticky; top:0; z-index:20; }
+.navbar h1{ margin:0; color:var(--accent); font-size:18px; letter-spacing:1px; }
+.navbar a{ color:#fff; text-decoration:none; font-weight:600; background:transparent; padding:6px 10px; border-radius:6px; }
+.wrap{ max-width:960px; margin:28px auto; padding:0 16px; }
+.header{ text-align:center; margin-bottom:18px; }
+.header h2{ color:var(--accent); margin:0 0 6px; }
+.header p{ color:var(--muted); margin:0; }
+.card{ background:var(--card); border-radius:12px; padding:18px; margin-bottom:20px; box-shadow:0 6px 22px rgba(0,0,0,0.45); transition:transform .18s ease, box-shadow .18s ease; }
+.card:hover{ transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,0,0,0.55); }
+h3 { color:var(--accent); margin:0 0 10px; font-size:1.05rem; }
+.question { margin:10px 0; }
+.question p { margin:0 0 8px; font-weight:600; color:#e9f7ff; }
+label{ display:block; margin:6px 0; cursor:pointer; color:#dceffd; }
+input[type="radio"]{ accent-color: var(--accent); margin-right:8px; cursor:pointer; }
+.actions{ margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.btn { background:linear-gradient(90deg,#0077cc,var(--accent)); color:#fff; padding:10px 18px; border-radius:8px; border:0; font-weight:700; cursor:pointer; transition:transform .14s ease,opacity .14s ease; }
+.btn:hover{ transform:translateY(-3px); }
+.btn:disabled{ opacity:.6; cursor:not-allowed; transform:none; }
+.result { display:inline-block; padding:8px 12px; border-radius:8px; background:rgba(0,0,0,0.25); color:var(--success); font-weight:700; }
+.balance-section{ background:rgba(15,41,70,0.85); padding:16px; border-radius:12px; margin:24px auto; text-align:center; max-width:400px; box-shadow:0 6px 22px rgba(0,0,0,0.45); }
+.balance-section h3{ margin-bottom:12px; }
+.balance-section p{ font-size:1.2rem; margin:8px 0; }
+footer{ text-align:center; color:var(--muted); margin:28px 0 60px; }
+</style>
+</head>
+<body>
+<div class="navbar">
+  <h1>THE BLUES — Survey</h1>
+  <div><a href="dash.html">Back to Dashboard</a></div>
+</div>
+
+<main class="wrap">
+<section class="header">
+  <h2>Answer All Questions for Selected Team</h2>
+  <p>Only 3 surveys can be answered per day. Maximum Ksh 10 per team.</p>
+</section>
+
+<div class="balance-section">
+  <h3>Your Balance</h3>
+  <p id="balance">Ksh 0.00</p>
+</div>
+
+<div id="surveys-root"></div>
+
+<footer>© THE BLUES — Surveys • Data checked Oct 6, 2025</footer>
+</main>
+
+<script>
+// Get team code from URL
+const urlParams = new URLSearchParams(window.location.search);
+const teamCode = urlParams.get('id');
+
+const surveys = [
+  {id:1, code:"chelsea", team:"Chelsea FC", price:10, questions:[
+    {q:"Who has been Chelsea's most dangerous attacker so far this season?", opts:["Cole Palmer","Nicolas Jackson","João Pedro","Raheem Sterling"]},
+    {q:"Which area should Chelsea prioritise strengthening?", opts:["Centre-back","Full-back","Striker","Creative midfield"]},
+    {q:"Do you agree Reece James is the right club captain when fit?", opts:["Yes","No","Not sure"]},
+    {q:"Which young player will make the biggest breakthrough?", opts:["Estêvão","Alfie Gilchrist","Carney Chukwuemeka","Noni Madueke"]},
+    {q:"How realistic is a top-4 finish this season?", opts:["Very realistic","Possible","Unlikely"]}
+  ]},
+  {id:2, code:"mancity", team:"Manchester City", price:10, questions:[
+    {q:"Who will finish as City’s top scorer this season?", opts:["Erling Haaland","Phil Foden","Julián Álvarez","Cole Palmer (joke)"]},
+    {q:"Which player has been City’s midfield influential figure?", opts:["Rodri","Kevin De Bruyne","Bernardo Silva","Jude Bellingham"]},
+    {q:"Is Pep still the most influential coach in Europe?", opts:["Yes","No","Depends on results"]},
+    {q:"Which area needs rotation the most?", opts:["Attack","Midfield","Defence","Goalkeeper"]},
+    {q:"Where will City finish in the league?", opts:["Champions","Top 4","Top 6","Outside top 6"]}
+  ]},
+  {id:3, code:"arsenal", team:"Arsenal FC", price:10, questions:[
+    {q:"Who’s Arsenal’s standout player this season?", opts:["Bukayo Saka","Martin Ødegaard","Declan Rice","Gabriel Jesus"]},
+    {q:"Martin Ødegaard suffered a knee issue recently — should Arsenal be cautious with him?", opts:["Yes, rest him","No, manage carefully","He should play"]},
+    {q:"Which player is Arsenal’s creative heartbeat?", opts:["Ødegaard","Saka","Rice","Jurrien Timber"]},
+    {q:"How far can Arsenal go in Europe this season?", opts:["Win it","Deep run","Group knockouts","Group stage exit"]},
+    {q:"What area should Arsenal reinforce next window?", opts:["Striker","Centre-back","Backup goalkeeper","Squad depth"]}
+  ]}
+  // Add remaining teams if needed
+];
+
+const survey = surveys.find(s=>s.code===teamCode);
+if(!survey){
+  document.getElementById('surveys-root').innerHTML='<p style="text-align:center;">No survey found for this team.</p>';
+} else {
+  buildCard(survey);
+}
+
+// balance
+let balance = parseFloat(localStorage.getItem('balance') || 0);
+document.getElementById('balance').textContent = `Ksh ${balance.toFixed(2)}`;
+
+// submissions
+let submissions = JSON.parse(localStorage.getItem('submissions') || '{}');
+
+function canSubmitToday() {
+  const today = new Date().toISOString().slice(0,10);
+  const count = Object.values(submissions).filter(s => s.date===today).length;
+  return count < 3;
+}
+
+function buildCard(s){
+  const root = document.getElementById('surveys-root');
+  const card = document.createElement('article');
+  card.className='card';
+  let html = `<h3>${s.team} — Ksh ${s.price}</h3>`;
+  s.questions.forEach((q,idx)=>{
+    html += `<div class="question" data-qidx="${idx}">
+      <p>${idx+1}. ${q.q}</p>`;
+    q.opts.forEach(opt=>{
+      const name=`${s.code}_q${idx}`;
+      html += `<label><input type="radio" name="${name}" value="${opt}"> ${opt}</label>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="actions">
+    <button class="btn" type="button">Submit ${s.team}</button>
+    <div id="${s.code}-result" class="result" style="display:none"></div>
+  </div>`;
+  card.innerHTML = html;
+  root.appendChild(card);
+
+  const btn = card.querySelector('button');
+  btn.addEventListener('click',()=>handleSubmit(s.code, s.id));
+}
+
+// handle submit
+function handleSubmit(code,id){
+  const card = document.querySelector('.card');
+  const questions = card.querySelectorAll('.question');
+  let allAnswered = true;
+  let picks = [];
+  questions.forEach(q=>{
+    const selected = q.querySelector('input[type="radio"]:checked');
+    if(!selected) allAnswered=false;
+    else picks.push(selected.value);
+  });
+  if(!allAnswered){
+    alert("Please answer all questions before submitting.");
+    return;
+  }
+  if(!canSubmitToday()){
+    alert("Daily limit of 3 surveys reached.");
+    return;
+  }
+  const today = new Date().toISOString().slice(0,10);
+  submissions[code]={date:today, picks:picks};
+  localStorage.setItem('submissions', JSON.stringify(submissions));
+
+  const survey = surveys.find(s=>s.code===code);
+  balance += survey.price;
+  localStorage.setItem('balance', balance);
+  document.getElementById('balance').textContent = `Ksh ${balance.toFixed(2)}`;
+
+  const btn = card.querySelector('button');
+  btn.disabled=true;
+  btn.textContent='Submitted';
+
+  const resultBox = document.getElementById(`${code}-result`);
+  resultBox.style.display='inline-block';
+  resultBox.textContent = `You answered all questions — Ksh ${survey.price} earned!`;
+}
+
+// restore previous submissions
+(function restore(){
+  if(!survey) return;
+  const code = survey.code;
+  if(submissions[code]){
+    const card = document.querySelector('.card');
+    if(card){
+      const btn = card.querySelector('button');
+      if(btn){ btn.disabled=true; btn.textContent='Submitted'; }
+      const resultBox = document.getElementById(`${code}-result`);
+      if(resultBox){ resultBox.style.display='inline-block'; resultBox.textContent='Already completed.'; }
+    }
+  }
+})();
+</script>
+</body>
+</html>

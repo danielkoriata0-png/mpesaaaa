@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE BLUES — Dashboard</title>
+<style>
+:root{
+  --bg1:#031428; 
+  --bg2:#06243d; 
+  --accent:#00b4ff; 
+  --card:#0f2946; 
+  --muted:#9fb9d6;
+  --text:#eef6ff;
+}
+body{
+  margin:0; 
+  font-family:"Poppins",sans-serif; 
+  background:linear-gradient(180deg,var(--bg1),var(--bg2)), 
+             url('https://upload.wikimedia.org/wikipedia/en/5/5c/Premier_League_Logo.svg') center/cover no-repeat;
+  color:var(--text);
+  background-blend-mode: overlay;
+}
+.navbar{
+  display:flex; justify-content:space-between; align-items:center; padding:14px 22px; background:#00142a; box-shadow:0 4px 18px rgba(0,0,0,0.45);
+  position:sticky; top:0; z-index:10;
+}
+.navbar h1{ margin:0; color:var(--accent); font-size:20px; letter-spacing:1px; }
+.navbar .avatar{ width:40px; height:40px; border-radius:50%; background:#fff; display:flex; justify-content:center; align-items:center; font-weight:bold; cursor:pointer; }
+
+.wrap{ max-width:1200px; margin:28px auto; padding:0 16px; }
+h2{ text-align:center; color:var(--accent); margin-bottom:24px; text-shadow:0 0 8px #00b4ff; }
+
+.grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:20px; }
+.card{
+  background:var(--card);
+  border-radius:12px;
+  padding:20px;
+  text-align:center;
+  transition:transform .2s ease, box-shadow .2s ease;
+  cursor:pointer;
+  text-decoration:none;
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.card:hover{ transform:translateY(-6px); box-shadow:0 14px 36px rgba(0,0,0,0.55); }
+.card img{ width:64px; height:64px; object-fit:contain; margin-bottom:12px; }
+.card h3{ margin:0; font-size:1.05rem; color:var(--accent); text-align:center; }
+
+.balance-section{
+  background:rgba(15,41,70,0.85);
+  padding:16px;
+  border-radius:12px;
+  margin:24px auto;
+  text-align:center;
+  max-width:400px;
+  box-shadow:0 6px 22px rgba(0,0,0,0.45);
+}
+.balance-section h3{ margin-bottom:12px; }
+.balance-section p{ font-size:1.2rem; margin:8px 0; }
+.balance-section .instruction{ font-size:0.9rem; color:#ccc; margin-bottom:8px; }
+
+.balance-section button{
+  background:linear-gradient(90deg,#0077cc,var(--accent));
+  color:#fff;
+  padding:10px 18px;
+  border-radius:8px;
+  border:0;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .14s ease,opacity .14s ease;
+}
+.balance-section button:hover{ transform:translateY(-3px); }
+
+#success-msg{
+  display:none; text-align:center; margin-top:12px; font-size:2rem; color:#4BB543;
+}
+
+.withdraw-fields{
+  margin:12px 0;
+  text-align:left;
+}
+.withdraw-fields label{ display:block; margin:6px 0; }
+.withdraw-fields input, .withdraw-fields select{ width:100%; padding:6px; border-radius:6px; border:none; margin-bottom:8px; }
+
+.history-section{
+  margin-top:28px;
+  background:rgba(15,41,70,0.85);
+  padding:16px;
+  border-radius:12px;
+  box-shadow:0 6px 22px rgba(0,0,0,0.45);
+}
+.history-section h3{ margin-bottom:12px; color:var(--accent); }
+.history-item{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1); }
+.history-item:last-child{ border:none; }
+
+@media(max-width:640px){
+  .grid{ grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); }
+}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <h1>THE BLUES — Dashboard</h1>
+  <div class="avatar" title="Profile">⚽</div>
+</div>
+
+<main class="wrap">
+<h2>Welcome! Select a Club to Complete Survey</h2>
+
+<!-- Balance Section -->
+<div class="balance-section">
+  <h3>Your Balance</h3>
+  <p id="balance">Ksh 0.00</p>
+  <p class="instruction">Only Ksh 100+ are withdrawable</p>
+
+  <div class="withdraw-fields">
+    <label for="method">Withdrawal Method</label>
+    <select id="method" onchange="updateFields()">
+      <option value="">--Select--</option>
+      <option value="mpesa">MPESA</option>
+      <option value="airtel">Airtel Money</option>
+      <option value="bank">Bank Transfer</option>
+    </select>
+
+    <div id="mpesa-fields" style="display:none;">
+      <label>Phone Number</label>
+      <input type="text" id="phone" placeholder="Enter phone number">
+    </div>
+
+    <div id="bank-fields" style="display:none;">
+      <label>Bank</label>
+      <select id="bankname">
+        <option value="">--Select Bank--</option>
+        <option>Kenya Commercial Bank</option>
+        <option>Equity Bank</option>
+        <option>Co-operative Bank</option>
+        <option>Absa Bank</option>
+        <option>Stanbic Bank</option>
+        <option>NCBA Bank</option>
+        <option>Diamond Trust Bank</option>
+        <option>Others</option>
+      </select>
+      <label>Account Number</label>
+      <input type="text" id="accnumber" placeholder="Enter account number">
+    </div>
+  </div>
+
+  <button onclick="withdraw()">Withdraw</button>
+  <div id="success-msg">&#10004; Withdrawal Successful!</div>
+</div>
+
+<!-- Club Selection -->
+<div class="grid">
+  <a class="card" href="surv.html?id=chelsea"><img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Chelsea_FC.svg" alt="Chelsea Logo"><h3>Chelsea FC</h3></a>
+  <a class="card" href="surv.html?id=mancity"><img src="https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg" alt="Man City Logo"><h3>Manchester City</h3></a>
+  <a class="card" href="surv.html?id=arsenal"><img src="https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg" alt="Arsenal Logo"><h3>Arsenal FC</h3></a>
+  <a class="card" href="surv.html?id=liverpool"><img src="https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg" alt="Liverpool Logo"><h3>Liverpool FC</h3></a>
+  <a class="card" href="surv.html?id=manutd"><img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg" alt="Man Utd Logo"><h3>Manchester United</h3></a>
+  <a class="card" href="surv.html?id=spurs"><img src="https://upload.wikimedia.org/wikipedia/en/b/b4/Tottenham_Hotspur.svg" alt="Tottenham Logo"><h3>Tottenham Hotspur</h3></a>
+  <a class="card" href="surv.html?id=newcastle"><img src="https://upload.wikimedia.org/wikipedia/en/5/56/Newcastle_United_Logo.svg" alt="Newcastle Logo"><h3>Newcastle United</h3></a>
+  <a class="card" href="surv.html?id=astonvilla"><img src="https://upload.wikimedia.org/wikipedia/en/f/f9/Aston_Villa_FC_crest_(2016).svg" alt="Aston Villa Logo"><h3>Aston Villa</h3></a>
+  <a class="card" href="surv.html?id=realmadrid"><img src="https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg" alt="Real Madrid Logo"><h3>Real Madrid</h3></a>
+  <a class="card" href="surv.html?id=barcelona"><img src="https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_(crest).svg" alt="Barcelona Logo"><h3>FC Barcelona</h3></a>
+</div>
+
+<!-- Earnings History -->
+<div class="history-section">
+  <h3>Earning History</h3>
+  <div id="earning-history">
+    <div class="history-item"><span>Chelsea FC</span><span>Ksh 200</span></div>
+    <div class="history-item"><span>Arsenal FC</span><span>Ksh 150</span></div>
+    <div class="history-item"><span>Manchester United</span><span>Ksh 100</span></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// Balance
+let balance = parseFloat(localStorage.getItem('balance') || 0);
+document.getElementById('balance').textContent = `Ksh ${balance.toFixed(2)}`;
+
+// Withdrawal Methods
+function updateFields(){
+  const method = document.getElementById('method').value;
+  document.getElementById('mpesa-fields').style.display = method==='mpesa' ? 'block':'none';
+  document.getElementById('bank-fields').style.display = method==='bank' ? 'block':'none';
+}
+
+function withdraw(){
+  if(balance<100){
+    showSuccess("Only Ksh 100+ are withdrawable", false);
+    return;
+  }
+  const method = document.getElementById('method').value;
+  if(!method){ showSuccess("Select withdrawal method", false); return; }
+
+  if(method==='mpesa' || method==='airtel'){
+    const phone = document.getElementById('phone').value.trim();
+    if(!phone){ showSuccess("Enter phone number", false); return; }
+  } else if(method==='bank'){
+    const bank = document.getElementById('bankname').value;
+    const acc = document.getElementById('accnumber').value.trim();
+    if(!bank || !acc){ showSuccess("Select bank and enter account number", false); return; }
+  }
+
+  balance = 0;
+  localStorage.setItem('balance', balance);
+  document.getElementById('balance').textContent = `Ksh ${balance.toFixed(2)}`;
+  showSuccess("Withdrawal Successful!", true);
+}
+
+// Tick Message
+function showSuccess(msg, isSuccess=true){
+  const div = document.getElementById('success-msg');
+  div.style.display='block';
+  div.style.color = isSuccess ? '#4BB543' : '#FF4136';
+  div.innerHTML = isSuccess ? '&#10004; '+msg : '&#10006; '+msg;
+  setTimeout(()=>{ div.style.display='none'; }, 3000);
+}
+</script>
+
+</body>
+</html>
